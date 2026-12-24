@@ -26,7 +26,14 @@ jobs:
           chmod 440 /etc/sudoers.d/99-builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
       - run: chmod +x calypso-build.sh && sudo -u builder -H bash -lc "cd '$GITHUB_WORKSPACE' && ./calypso-build.sh"
+      - name: Split and checksum ISO
+        run: |
+          ls -lh out/*.iso
+          sha256sum out/*.iso > out/SHA256SUMS
+          split -b 1900m -d out/*.iso out/calypso.iso.part
       - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
+        if: github.event_name == 'release'
         with:
-          files: out/*.iso
+          files: |
+            out/calypso.iso.part*
+            out/SHA256SUMS
